@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-2826
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.textileapparelleathermachineryplantoperatio.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-2826")
+  (:iri-base "https://itonami.cloud/ns/textile-apparel-leather-machinery-plant-operatio#")
+
+  (class :textile-apparel-leather-machinery-plant-operatio/ProductionBatch
+    (:extends [:kotoba/Resource])
+    (:implements [:textile-apparel-leather-machinery-plant-operatio/DomainGovernedArtifact])
+    (:primary-key :textile-apparel-leather-machinery-plant-operatio/batchId)
+    (:required [:textile-apparel-leather-machinery-plant-operatio/batchId :textile-apparel-leather-machinery-plant-operatio/productType :textile-apparel-leather-machinery-plant-operatio/noLoadRunSpeed :textile-apparel-leather-machinery-plant-operatio/quantity :textile-apparel-leather-machinery-plant-operatio/defectRate :textile-apparel-leather-machinery-plant-operatio/batchOpenedAt :textile-apparel-leather-machinery-plant-operatio/batchClosedAt :textile-apparel-leather-machinery-plant-operatio/maintenanceId :textile-apparel-leather-machinery-plant-operatio/concernId :textile-apparel-leather-machinery-plant-operatio/entryId])
+    (:invariant "The advisor must never directly mutate plant state; all proposals require Governor approval before execution.")
+    (:meaning "LLM advisor that proposes plant operations decisions (batch scheduling, maintenance timing, safety escalation) to the Governor for approval."))
+
+  (class :textile-apparel-leather-machinery-plant-operatio/EquipmentMaintenanceRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:textile-apparel-leather-machinery-plant-operatio/DomainGovernedArtifact])
+    (:primary-key :textile-apparel-leather-machinery-plant-operatio/maintenanceId)
+    (:required [:textile-apparel-leather-machinery-plant-operatio/maintenanceId :textile-apparel-leather-machinery-plant-operatio/equipmentId :textile-apparel-leather-machinery-plant-operatio/maintenanceType :textile-apparel-leather-machinery-plant-operatio/scheduledDate :textile-apparel-leather-machinery-plant-operatio/completedDate :textile-apparel-leather-machinery-plant-operatio/technicianId :textile-apparel-leather-machinery-plant-operatio/isRecurring])
+    (:invariant "The Governor must reject any proposal that would create a safety violation or exceed batch capacity limits.")
+    (:meaning "Independent Governor backed by a langgraph-clj StateGraph that validates, approves, or rejects advisor proposals and enforces operational in"))
+
+  (class :textile-apparel-leather-machinery-plant-operatio/SafetyConcern
+    (:extends [:kotoba/Resource])
+    (:implements [:textile-apparel-leather-machinery-plant-operatio/DomainGovernedArtifact])
+    (:primary-key :textile-apparel-leather-machinery-plant-operatio/concernId)
+    (:required [:textile-apparel-leather-machinery-plant-operatio/concernId :textile-apparel-leather-machinery-plant-operatio/severity :textile-apparel-leather-machinery-plant-operatio/category :textile-apparel-leather-machinery-plant-operatio/description :textile-apparel-leather-machinery-plant-operatio/reportedAt :textile-apparel-leather-machinery-plant-operatio/resolvedAt :textile-apparel-leather-machinery-plant-operatio/isResolved :textile-apparel-leather-machinery-plant-operatio/operatorId])
+    (:invariant "Entries are never modified or deleted; each entry's payloadHash must be verifiable against the original action payload.")
+    (:meaning "Immutable, append-only ledger that records every Governor decision and operator action for regulatory and operational traceability."))
+
+  (class :textile-apparel-leather-machinery-plant-operatio/ShipmentOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:textile-apparel-leather-machinery-plant-operatio/DomainGovernedArtifact])
+    (:primary-key :textile-apparel-leather-machinery-plant-operatio/shipmentId)
+    (:required [:textile-apparel-leather-machinery-plant-operatio/shipmentId :textile-apparel-leather-machinery-plant-operatio/destination :textile-apparel-leather-machinery-plant-operatio/carrier :textile-apparel-leather-machinery-plant-operatio/estimatedDeliveryDate :textile-apparel-leather-machinery-plant-operatio/shippedAt :textile-apparel-leather-machinery-plant-operatio/totalWeightKg :textile-apparel-leather-machinery-plant-operatio/batchId])
+    (:invariant "A batch cannot transition to 'shipped' status while any linked SafetyConcern has isResolved=false and severity is 'high' or 'critical'.")
+    (:meaning "Invariant gate that prevents a production batch from progressing to shipment if any unresolved high-severity safety concern is linked to it."))
+
+  (class :textile-apparel-leather-machinery-plant-operatio/PlantOperator
+    (:extends [:kotoba/Resource])
+    (:implements [:textile-apparel-leather-machinery-plant-operatio/DomainGovernedArtifact])
+    (:primary-key :textile-apparel-leather-machinery-plant-operatio/operatorId)
+    (:required [:textile-apparel-leather-machinery-plant-operatio/operatorId :textile-apparel-leather-machinery-plant-operatio/displayName :textile-apparel-leather-machinery-plant-operatio/certificationLevel :textile-apparel-leather-machinery-plant-operatio/shiftStart :textile-apparel-leather-machinery-plant-operatio/isActive])
+    (:invariant "No ProductionBatch may be opened on equipment whose most recent completed maintenance is older than the maximum allowed interval for that eq")
+    (:meaning "Validates that equipment maintenance is scheduled within acceptable intervals and that no batch is produced on equipment with overdue mainte"))
+
+  (class :textile-apparel-leather-machinery-plant-operatio/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:textile-apparel-leather-machinery-plant-operatio/DomainGovernedArtifact])
+    (:primary-key :textile-apparel-leather-machinery-plant-operatio/entryId)
+    (:required [:textile-apparel-leather-machinery-plant-operatio/entryId :textile-apparel-leather-machinery-plant-operatio/actionType :textile-apparel-leather-machinery-plant-operatio/actorId :textile-apparel-leather-machinery-plant-operatio/payloadHash :textile-apparel-leather-machinery-plant-operatio/recordedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An append-only immutable record in the plant operations audit ledger, capturing every governor decision and operator action."))
+
+  (relation :textile-apparel-leather-machinery-plant-operatio/batchContainsShipment
+    (:from :textile-apparel-leather-machinery-plant-operatio/ProductionBatch)
+    (:to :textile-apparel-leather-machinery-plant-operatio/ShipmentOrder)
+    (:foreign-key :textile-apparel-leather-machinery-plant-operatio/batchId))
+
+  (relation :textile-apparel-leather-machinery-plant-operatio/equipmentMaintainsBatch
+    (:from :textile-apparel-leather-machinery-plant-operatio/EquipmentMaintenanceRecord)
+    (:to :textile-apparel-leather-machinery-plant-operatio/ProductionBatch)
+    (:foreign-key :textile-apparel-leather-machinery-plant-operatio/maintenanceId))
+
+  (relation :textile-apparel-leather-machinery-plant-operatio/operatorReportsConcern
+    (:from :textile-apparel-leather-machinery-plant-operatio/PlantOperator)
+    (:to :textile-apparel-leather-machinery-plant-operatio/SafetyConcern)
+    (:foreign-key :textile-apparel-leather-machinery-plant-operatio/operatorId))
+
+  (relation :textile-apparel-leather-machinery-plant-operatio/concernBlocksBatch
+    (:from :textile-apparel-leather-machinery-plant-operatio/SafetyConcern)
+    (:to :textile-apparel-leather-machinery-plant-operatio/ProductionBatch)
+    (:foreign-key :textile-apparel-leather-machinery-plant-operatio/concernId))
+
+  (relation :textile-apparel-leather-machinery-plant-operatio/ledgerRecordsAction
+    (:from :textile-apparel-leather-machinery-plant-operatio/AuditLedgerEntry)
+    (:to :textile-apparel-leather-machinery-plant-operatio/ProductionBatch)
+    (:foreign-key :textile-apparel-leather-machinery-plant-operatio/entryId))
+
+  (action :textile-apparel-leather-machinery-plant-operatio/open-production-batch
+    (:target :textile-apparel-leather-machinery-plant-operatio/ProductionBatch)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Opens a new production batch for a specified product type and quantity, initializing the batch record and logging the action to the audit ledger."))
+
+  (action :textile-apparel-leather-machinery-plant-operatio/schedule-equipment-maintenance
+    (:target :textile-apparel-leather-machinery-plant-operatio/EquipmentMaintenanceRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates or updates a maintenance schedule for assembly-line or test-bench equipment, assigning a technician and setting the scheduled date."))
+
+  (action :textile-apparel-leather-machinery-plant-operatio/flag-safety-concern
+    (:target :textile-apparel-leather-machinery-plant-operatio/SafetyConcern)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Reports a new safety concern with severity and category, triggering governor review and potential batch hold if severity is high or critical."))
+
+  (action :textile-apparel-leather-machinery-plant-operatio/dispatch-shipment-order
+    (:target :textile-apparel-leather-machinery-plant-operatio/ShipmentOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Dispatches a shipment order by assigning a carrier and recording the shippedAt timestamp, coordinating with the outbound logistics workflow."))
+
+  (action :textile-apparel-leather-machinery-plant-operatio/resolve-safety-concern
+    (:target :textile-apparel-leather-machinery-plant-operatio/SafetyConcern)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a safety concern as resolved, records the resolution timestamp, and releases any blocked production batches."))
+
+  (action :textile-apparel-leather-machinery-plant-operatio/append-audit-entry
+    (:target :textile-apparel-leather-machinery-plant-operatio/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends a new immutable entry to the append-only audit ledger, capturing the action type, actor, and payload hash for tamper-evident traceability."))
+
+)
